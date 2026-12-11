@@ -320,7 +320,7 @@ body { padding-bottom: 54px; }
   width: 100vw;
   height: 100vh;
   background: rgba(0, 0, 0, 1.0);
-  z-index: 2147483647;
+  z-index: 2147483645;
   pointer-events: none;
 }
 
@@ -328,11 +328,29 @@ body { padding-bottom: 54px; }
   display: block;
 }
 
+#dim-toggle {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 2147483646;
+  padding: 10px 16px;
+  border-radius: 20px;
+  border: 2px solid #ccc;
+  background: #2ECC71;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 </style>
 </head>
 
 <body>
 <div id="screen-dim-overlay"></div>
+<button id="dim-toggle" onclick="toggleScreenDim()">
+  暗転：ON
+</button>
 <button id="help-button" onclick="showHelp()">
   ヘルプ
 </button>
@@ -602,6 +620,29 @@ function recentMoving() {
     Date.now()-movingAt <= MOVING_WINDOW_MS;
 }
 
+// 暗転機能のON/OFF
+let screenDimEnabled = true;
+
+function toggleScreenDim() {
+  screenDimEnabled = !screenDimEnabled;
+
+  const button = el("dim-toggle");
+
+  if (screenDimEnabled) {
+    button.textContent = "暗転：ON";
+    button.style.background = "#2ECC71";
+  } else {
+    button.textContent = "暗転：OFF";
+    button.style.background = "#777";
+
+    clearTimeout(neutralDimTimer);
+    neutralDimTimer = null;
+
+    el("screen-dim-overlay").classList.remove("active");
+    neutralDimSuppressed = true;
+  }
+}
+
 // 画面暗転の管理
 let neutralDimTimer = null;
 let neutralDimSuppressed = false;
@@ -663,7 +704,7 @@ function showMessage(message, colors = "neutral") {
   box.style.display = "block";
 
   // neutralが5秒間続いたら暗転
-  if (colors === "neutral" && !neutralDimSuppressed) {
+  if (screenDimEnabled && colors === "neutral" && !neutralDimSuppressed) {
     if (!neutralDimTimer &&
         !document.body.classList.contains("screen-dim")) {
 
@@ -684,6 +725,7 @@ function showMessage(message, colors = "neutral") {
 
 // タップされたら、そこから5秒後に暗転
 document.addEventListener("pointerdown", () => {
+  if (!screenDimEnabled) return;
   if (currentMessageColor !== "neutral") return;
 
   // 既存のタイマーをリセット
