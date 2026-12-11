@@ -311,46 +311,11 @@ body { padding-bottom: 54px; }
   #date-display { font-size: 10px; padding: 5px 7px; }
 }
 
-
-/* 画面全体を覆う暗転レイヤー */
-#screen-dim-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 1.0);
-  z-index: 2147483645;
-  pointer-events: none;
-}
-
-#screen-dim-overlay.active {
-  display: block;
-}
-
-#dim-toggle {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  z-index: 2147483646;
-  padding: 10px 16px;
-  border-radius: 20px;
-  border: 2px solid #ccc;
-  background: #2ECC71;
-  color: white;
-  font-weight: bold;
-  font-size: 14px;
-  cursor: pointer;
-}
-
 </style>
 </head>
 
 <body>
 <div id="screen-dim-overlay"></div>
-<button id="dim-toggle" onclick="toggleScreenDim()">
-  暗転：ON
-</button>
 <button id="help-button" onclick="showHelp()">
   ヘルプ
 </button>
@@ -444,12 +409,11 @@ body { padding-bottom: 54px; }
   <div>
     速度注意:
     <span id="val-speed-warning">なし</span>
-  </div>
-
   <button id="csv-button" onclick="downloadCSV()">
     CSV記録を保存
   </button>
   <div id="log-count">記録件数：0</div>
+</div>
 </div>
 
 <div id="speed-warning">⚠ スピード注意 ⚠</div>
@@ -642,112 +606,6 @@ function toggleScreenDim() {
     neutralDimSuppressed = true;
   }
 }
-
-// 画面暗転の管理
-let neutralDimTimer = null;
-let neutralDimSuppressed = false;
-let currentMessage = "";
-let currentMessageColor = "";
-
-function showMessage(message, colors = "neutral") {
-  const box = el("warning-message");
-
-  const sameNeutral =
-    colors === "neutral" &&
-    currentMessage === message &&
-    currentMessageColor === "neutral";
-
-  // 新しい状態になったらタイマーをリセット
-  if (!sameNeutral) {
-    clearTimeout(neutralDimTimer);
-    neutralDimTimer = null;
-
-    document.getElementById("screen-dim-overlay")
-  ?.classList.remove("active");
-
-    neutralDimSuppressed = false;
-  }
-
-  currentMessage = message;
-  currentMessageColor = colors;
-
-  const themes = {
-    neutral: {
-      background: "#f7f9fa",
-      gradient: "linear-gradient(135deg,#555,#333)",
-      shadow: "rgba(0,0,0,.2)"
-    },
-    orange: {
-      background: "#ffe6cc",
-      gradient: "linear-gradient(135deg,#FF9500,#FF5E00)",
-      shadow: "rgba(255,149,0,.4)"
-    },
-    green: {
-      background: "#e6ffed",
-      gradient: "linear-gradient(135deg,#2ECC71,#27AE60)",
-      shadow: "rgba(46,204,113,.5)"
-    },
-    red: {
-      background: "#ffcccc",
-      gradient: "linear-gradient(135deg,#FF6B6B,#FF3B30)",
-      shadow: "rgba(255,59,48,.5)"
-    }
-  };
-
-  const theme = themes[colors] || themes.neutral;
-
-  document.body.style.backgroundColor = theme.background;
-
-  box.textContent = message;
-  box.style.backgroundImage = theme.gradient;
-  box.style.boxShadow = "0 15px 35px " + theme.shadow;
-  box.style.display = "block";
-
-  // neutralが5秒間続いたら暗転
-  if (screenDimEnabled && colors === "neutral" && !neutralDimSuppressed) {
-    if (!neutralDimTimer &&
-        !document.body.classList.contains("screen-dim")) {
-
-      neutralDimTimer = setTimeout(() => {
-        if (
-          currentMessageColor === "neutral" &&
-          !neutralDimSuppressed
-        ) {
-          document.getElementById("screen-dim-overlay")
-          ?.classList.add("active");
-        }
-
-        neutralDimTimer = null;
-      }, 5000);
-    }
-  }
-}
-
-// タップされたら、そこから5秒後に暗転
-document.addEventListener("pointerdown", () => {
-  if (!screenDimEnabled) return;
-  if (currentMessageColor !== "neutral") return;
-
-  // 既存のタイマーをリセット
-  clearTimeout(neutralDimTimer);
-  neutralDimTimer = null;
-
-  // 一度明るくする
-  document.getElementById("screen-dim-overlay")
-  ?.classList.remove("active");
-
-  neutralDimSuppressed = false;
-
-  // タップから5秒後に暗転
-  neutralDimTimer = setTimeout(() => {
-    if (currentMessageColor === "neutral") {
-      document.getElementById("screen-dim-overlay")
-      ?.classList.add("active");;
-    }
-
-    neutralDimTimer = null;
-  }, 5000);
-});
 
 
 let speechRequestId = 0;
