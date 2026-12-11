@@ -9,7 +9,7 @@
 <style>
 
 body {
-  background-color: #ffffff;
+  background-color: #f7f9fa;
   margin: 0;
   padding: 0;
   font-family: 'Arial Black','Impact',
@@ -315,7 +315,7 @@ body { padding-bottom: 54px; }
 </head>
 
 <body>
-<div id="screen-dim-overlay"></div>
+
 <button id="help-button" onclick="showHelp()">
   ヘルプ
 </button>
@@ -409,11 +409,12 @@ body { padding-bottom: 54px; }
   <div>
     速度注意:
     <span id="val-speed-warning">なし</span>
+  </div>
+
   <button id="csv-button" onclick="downloadCSV()">
     CSV記録を保存
   </button>
   <div id="log-count">記録件数：0</div>
-</div>
 </div>
 
 <div id="speed-warning">⚠ スピード注意 ⚠</div>
@@ -584,27 +585,42 @@ function recentMoving() {
     Date.now()-movingAt <= MOVING_WINDOW_MS;
 }
 
-// 暗転機能のON/OFF
-let screenDimEnabled = true;
+function showMessage(message, colors = "neutral") {
+  const box = el("warning-message");
 
-function toggleScreenDim() {
-  screenDimEnabled = !screenDimEnabled;
+  const themes = {
+    neutral: {
+      background: "#f7f9fa",
+      gradient: "linear-gradient(135deg,#555,#333)",
+      shadow: "rgba(0,0,0,.2)"
+    },
+    orange: {
+      background: "#ffe6cc",
+      gradient: "linear-gradient(135deg,#FF9500,#FF5E00)",
+      shadow: "rgba(255,149,0,.4)"
+    },
+    green: {
+      background: "#e6ffed",
+      gradient: "linear-gradient(135deg,#2ECC71,#27AE60)",
+      shadow: "rgba(46,204,113,.5)"
+    },
+    red: {
+      background: "#ffcccc",
+      gradient: "linear-gradient(135deg,#FF6B6B,#FF3B30)",
+      shadow: "rgba(255,59,48,.5)"
+    }
+  };
 
-  const button = el("dim-toggle");
+  const theme = themes[colors] || themes.neutral;
 
-  if (screenDimEnabled) {
-    button.textContent = "暗転：ON";
-    button.style.background = "#2ECC71";
-  } else {
-    button.textContent = "暗転：OFF";
-    button.style.background = "#777";
+  document.body.style.backgroundColor =
+    theme.background;
 
-    clearTimeout(neutralDimTimer);
-    neutralDimTimer = null;
-
-    el("screen-dim-overlay").classList.remove("active");
-    neutralDimSuppressed = true;
-  }
+  box.textContent = message;
+  box.style.backgroundImage = theme.gradient;
+  box.style.boxShadow =
+    "0 15px 35px " + theme.shadow;
+  box.style.display = "block";
 }
 
 
