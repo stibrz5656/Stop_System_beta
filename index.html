@@ -311,23 +311,28 @@ body { padding-bottom: 54px; }
   #date-display { font-size: 10px; padding: 5px 7px; }
 }
 
-/* 画面全体を暗くする */
-body.screen-dim::after {
-  content: "";
+
+/* 画面全体を覆う暗転レイヤー */
+#screen-dim-overlay {
+  display: none;
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100vw;
   height: 100vh;
   background: rgba(0, 0, 0, 0.85);
   z-index: 2147483647;
   pointer-events: none;
 }
+
+#screen-dim-overlay.active {
+  display: block;
+}
+
 </style>
 </head>
 
 <body>
-
+<div id="screen-dim-overlay"></div>
 <button id="help-button" onclick="showHelp()">
   ヘルプ
 </button>
@@ -616,7 +621,8 @@ function showMessage(message, colors = "neutral") {
     clearTimeout(neutralDimTimer);
     neutralDimTimer = null;
 
-    document.body.classList.remove("screen-dim");
+    document.getElementById("screen-dim-overlay")
+  ?.classList.remove("active");
 
     neutralDimSuppressed = false;
   }
@@ -666,7 +672,8 @@ function showMessage(message, colors = "neutral") {
           currentMessageColor === "neutral" &&
           !neutralDimSuppressed
         ) {
-          document.body.classList.add("screen-dim");
+          document.getElementById("screen-dim-overlay")
+          ?.classList.add("active");
         }
 
         neutralDimTimer = null;
@@ -684,14 +691,16 @@ document.addEventListener("pointerdown", () => {
   neutralDimTimer = null;
 
   // 一度明るくする
-  document.body.classList.remove("screen-dim");
+  document.getElementById("screen-dim-overlay")
+  ?.classList.remove("active");
 
   neutralDimSuppressed = false;
 
   // タップから5秒後に暗転
   neutralDimTimer = setTimeout(() => {
     if (currentMessageColor === "neutral") {
-      document.body.classList.add("screen-dim");
+      document.getElementById("screen-dim-overlay")
+      ?.classList.add("active");;
     }
 
     neutralDimTimer = null;
