@@ -311,16 +311,18 @@ body { padding-bottom: 54px; }
   #date-display { font-size: 10px; padding: 5px 7px; }
 }
 
-/* neutralが5秒続いたときの暗転 */
+/* 画面全体を暗くする */
 body.screen-dim::after {
   content: "";
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(0, 0, 0, 0.85);
-  z-index: 9999;
+  z-index: 2147483647;
   pointer-events: none;
 }
-
 </style>
 </head>
 
