@@ -9,7 +9,7 @@
 <style>
 
 body {
-  background-color: #f7f9fa;
+  background-color: #ffffff;
   margin: 0;
   padding: 0;
   font-family: 'Arial Black','Impact',
@@ -311,6 +311,16 @@ body { padding-bottom: 54px; }
   #date-display { font-size: 10px; padding: 5px 7px; }
 }
 
+/* neutralが5秒続いたときの暗転 */
+body.screen-dim::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 9999;
+  pointer-events: none;
+}
+
 </style>
 </head>
 
@@ -585,8 +595,32 @@ function recentMoving() {
     Date.now()-movingAt <= MOVING_WINDOW_MS;
 }
 
+// 画面暗転の管理
+let neutralDimTimer = null;
+let neutralDimSuppressed = false;
+let currentMessage = "";
+let currentMessageColor = "";
+
 function showMessage(message, colors = "neutral") {
   const box = el("warning-message");
+
+  const sameNeutral =
+    colors === "neutral" &&
+    currentMessage === message &&
+    currentMessageColor === "neutral";
+
+  // 新しい状態になったらタイマーをリセット
+  if (!sameNeutral) {
+    clearTimeout(neutralDimTimer);
+    neutralDimTimer = null;
+
+    document.body.classList.remove("screen-dim");
+
+    neutralDimSuppressed = false;
+  }
+
+  currentMessage = message;
+  currentMessageColor = colors;
 
   const themes = {
     neutral: {
@@ -613,15 +647,43 @@ function showMessage(message, colors = "neutral") {
 
   const theme = themes[colors] || themes.neutral;
 
-  document.body.style.backgroundColor =
-    theme.background;
+  document.body.style.backgroundColor = theme.background;
 
   box.textContent = message;
   box.style.backgroundImage = theme.gradient;
-  box.style.boxShadow =
-    "0 15px 35px " + theme.shadow;
+  box.style.boxShadow = "0 15px 35px " + theme.shadow;
   box.style.display = "block";
+
+  // neutralが5秒間続いたら暗転
+  if (colors === "neutral" && !neutralDimSuppressed) {
+    if (!neutralDimTimer &&
+        !document.body.classList.contains("screen-dim")) {
+
+      neutralDimTimer = setTimeout(() => {
+        if (
+          currentMessageColor === "neutral" &&
+          !neutralDimSuppressed
+        ) {
+          document.body.classList.add("screen-dim");
+        }
+
+        neutralDimTimer = null;
+      }, 5000);
+    }
+  }
 }
+
+// タップされたら暗転を中止
+document.addEventListener("pointerdown", () => {
+  if (currentMessageColor !== "neutral") return;
+
+  neutralDimSuppressed = true;
+
+  clearTimeout(neutralDimTimer);
+  neutralDimTimer = null;
+
+  document.body.classList.remove("screen-dim");
+});
 
 
 let speechRequestId = 0;
