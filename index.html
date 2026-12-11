@@ -9,7 +9,7 @@
 <style>
 
 body {
-  background-color: #000000;
+  background-color: #f7f9fa;
   margin: 0;
   padding: 0;
   font-family: 'Arial Black','Impact',
@@ -264,6 +264,53 @@ body {
   box-sizing: border-box;
 }
 
+
+/* 校章・学科名（開始画面・監視画面共通） */
+#school-credit {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  min-height: 26px;
+  box-sizing: border-box;
+  color: #333;
+  background: rgba(255,255,255,.92);
+  border: 2px solid #ddd;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  font: bold 13px/1.2 sans-serif;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+}
+#school-credit img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+#school-credit img[hidden] { display: none; }
+/* 短い画面でも下部の固定表示と操作ボタンが重ならないようにする */
+body { padding-bottom: 54px; }
+@media (max-width:480px) {
+  #school-credit {
+    left: 8px;
+    bottom: 8px;
+    gap: 4px;
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  #school-credit img { width: 23px; height: 23px; }
+}
+@media (max-width:340px) {
+  #school-credit { font-size: 11px; padding: 3px 5px; }
+  #school-credit img { width: 20px; height: 20px; }
+  #date-display { font-size: 10px; padding: 5px 7px; }
+}
+
 </style>
 </head>
 
@@ -274,6 +321,13 @@ body {
 </button>
 
 <div id="date-display">----/--/-- --:--:--</div>
+
+<!-- 校章.png は index.html と同じフォルダに配置 -->
+<div id="school-credit">
+  <img src="校章.png" alt="校章" onerror="this.hidden=true">
+  <span>電気・建築科</span>
+</div>
+
 
 <div class="main-container">
   <div id="title-container">
