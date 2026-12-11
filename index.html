@@ -673,16 +673,27 @@ function showMessage(message, colors = "neutral") {
   }
 }
 
-// タップされたら暗転を中止
+// タップされたら、そこから5秒後に暗転
 document.addEventListener("pointerdown", () => {
   if (currentMessageColor !== "neutral") return;
 
-  neutralDimSuppressed = true;
-
+  // 既存のタイマーをリセット
   clearTimeout(neutralDimTimer);
   neutralDimTimer = null;
 
+  // 一度明るくする
   document.body.classList.remove("screen-dim");
+
+  neutralDimSuppressed = false;
+
+  // タップから5秒後に暗転
+  neutralDimTimer = setTimeout(() => {
+    if (currentMessageColor === "neutral") {
+      document.body.classList.add("screen-dim");
+    }
+
+    neutralDimTimer = null;
+  }, 5000);
 });
 
 
