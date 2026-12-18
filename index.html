@@ -495,7 +495,7 @@ body { padding-bottom: 54px; }
   <div id="log-count">記録件数：0</div>
 
   <button id="dim-toggle" onclick="toggleScreenDim()">
-  暗転：ON
+  運転モード：ON
 </button>
 </div>
 
@@ -747,7 +747,7 @@ function toggleScreenDim() {
   const button = el("dim-toggle");
 
   if (!screenDimEnabled) {
-    button.textContent = "暗転：OFF";
+    button.textContent = "運転モード：OFF";
     button.style.background = "#777";
 
     clearNeutralDimTimer();
@@ -756,7 +756,7 @@ function toggleScreenDim() {
     el("screen-dim-overlay").classList.remove("active");
 
   } else {
-    button.textContent = "暗転：ON";
+    button.textContent = "運転モード：ON";
     button.style.background = "#2ECC71";
 
     neutralDimSuppressed = false;
@@ -1098,6 +1098,18 @@ function onGPS(position) {
     gpsSpeedSource = nextSource;
     gpsUpdatedAt = now;
     gpsAvailable = true;
+
+    // 3km/h以上で暗転を自動ON
+if (gpsSpeedKmh >= 3 && !screenDimEnabled) {
+  screenDimEnabled = true;
+
+  const dimButton = el("dim-toggle");
+  dimButton.textContent = "暗転：ON";
+  dimButton.style.background = "#2ECC71";
+
+  neutralDimSuppressed = false;
+  scheduleNeutralDim();
+}
 
     checkSpeedWarning();
 
