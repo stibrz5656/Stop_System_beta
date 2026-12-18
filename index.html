@@ -376,11 +376,19 @@ body { padding-bottom: 54px; }
   z-index: 2147483647;
 }
 
-#dim-monitor {
-  color: #ffffff;
+
+#dim-monitor1 {
+  color: #2ECC71;
   margin-bottom: 20px;
   white-space: nowrap;
-  font-size: clamp(14px, 5vw, 24px);
+  margin: 0 auto;
+}
+
+#dim-monitor2 {
+ color: #ffffff;
+  margin-bottom: 20px;
+  white-space: nowrap;
+  margin: 0 auto;
 }
 
 </style>
@@ -389,9 +397,8 @@ body { padding-bottom: 54px; }
 <body>
 <div id="screen-dim-overlay">
   <div id="dim-info">
-    <div id="dim-monitor">
-    走行中は画面の注視、操作をしないでください。
-    </div>
+    <div id="dim-monitor1">監視中</div>
+    <div id="dim-monitor2">注視、操作をしないでください。</div>
   </div>
 </div>
 <button id="help-button" onclick="showHelp()">
