@@ -1229,22 +1229,9 @@ async function startSystem() {
 
     webcam = new tmImage.Webcam(500,500,false);
 
-    const devices = await navigator.mediaDevices.enumerateDevices();
-
-const cameras = devices.filter(
-  device => device.kind === "videoinput"
-);
-
-// 超広角カメラを優先して選択
-const ultraWide = cameras.find(device =>
-  /ultra.?wide|超広角|0\.5x/i.test(device.label)
-);
-
-await webcam.setup({
-  deviceId: ultraWide
-    ? ultraWide.deviceId
-    : cameras[cameras.length - 1]?.deviceId
-});
+    await webcam.setup({
+      facingMode:"environment"
+    });
 
     await webcam.play();
 
