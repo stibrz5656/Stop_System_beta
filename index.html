@@ -1099,12 +1099,12 @@ function onGPS(position) {
     gpsUpdatedAt = now;
     gpsAvailable = true;
 
-    // 3km/h以上で暗転を自動ON
-if (gpsSpeedKmh >= 3 && !screenDimEnabled) {
+    // 2km/h以上で暗転を自動ON
+if (gpsSpeedKmh >= 2 && !screenDimEnabled) {
   screenDimEnabled = true;
 
   const dimButton = el("dim-toggle");
-  dimButton.textContent = "運転モード：ON";
+  dimButton.textContent = "走行モード：ON";
   dimButton.style.background = "#2ECC71";
 
   neutralDimSuppressed = false;
