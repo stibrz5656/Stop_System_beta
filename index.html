@@ -689,9 +689,6 @@ function recentMoving() {
 }
 
 
-// ============================================
-// 画面暗転の管理
-// ============================================
 
 let screenDimEnabled = true;
 let neutralDimTimer = null;
@@ -699,31 +696,49 @@ let neutralDimSuppressed = false;
 let currentMessage = "";
 let currentMessageColor = "";
 
-// 暗転タイマーを解除
+// タイマー解除
 function clearNeutralDimTimer() {
   clearTimeout(neutralDimTimer);
   neutralDimTimer = null;
 }
 
-// 5秒後の暗転を予約
+// 5秒後に暗転
 function scheduleNeutralDim() {
   if (!screenDimEnabled) return;
-  if (currentMessageColor !== "neutral") return;
   if (neutralDimSuppressed) return;
   if (neutralDimTimer !== null) return;
 
   neutralDimTimer = setTimeout(() => {
     neutralDimTimer = null;
 
-    if (
-      screenDimEnabled &&
-      currentMessageColor === "neutral" &&
-      !neutralDimSuppressed
-    ) {
+    if (screenDimEnabled && !neutralDimSuppressed) {
       el("screen-dim-overlay").classList.add("active");
     }
   }, 5000);
 }
+
+// 暗転ON/OFF
+function toggleScreenDim() {
+  screenDimEnabled = !screenDimEnabled;
+  const button = el("dim-toggle");
+
+  if (!screenDimEnabled) {
+    button.textContent = "暗転：OFF";
+    button.style.background = "#777";
+
+    clearNeutralDimTimer();
+    neutralDimSuppressed = true;
+    el("screen-dim-overlay").classList.remove("active");
+
+  } else {
+    button.textContent = "暗転：ON";
+    button.style.background = "#2ECC71";
+
+    neutralDimSuppressed = false;
+    scheduleNeutralDim();
+  }
+}
+
 
 // 暗転ON/OFF切り替え
 function toggleScreenDim() {
@@ -754,24 +769,20 @@ function toggleScreenDim() {
 function showMessage(message, colors = "neutral") {
   const box = el("warning-message");
 
-  const sameNeutral =
-    colors === "neutral" &&
-    currentMessage === message &&
-    currentMessageColor === "neutral";
-
-  // 新しい状態になったらタイマーをリセット
-  if (!sameNeutral) {
-    clearTimeout(neutralDimTimer);
-    neutralDimTimer = null;
-
-    document.getElementById("screen-dim-overlay")
-  ?.classList.remove("active");
-
-    neutralDimSuppressed = false;
-  }
-
   currentMessage = message;
   currentMessageColor = colors;
+
+
+document.addEventListener("pointerdown", () => {
+  if (!screenDimEnabled) return;
+
+  clearNeutralDimTimer();
+  el("screen-dim-overlay").classList.remove("active");
+
+  neutralDimSuppressed = false;
+  scheduleNeutralDim();
+});
+
 
   const themes = {
     neutral: {
