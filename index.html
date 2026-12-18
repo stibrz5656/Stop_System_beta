@@ -382,12 +382,6 @@ body { padding-bottom: 54px; }
   white-space: nowrap;
   font-size: clamp(14px, 5vw, 24px);
 }
-#dim-speed {
-  color: white;
-  font-size: 40px;
-  font-size: clamp(18px, 6vw, 32px);
-  white-space: nowrap;
-}
 
 </style>
 </head>
@@ -397,9 +391,6 @@ body { padding-bottom: 54px; }
   <div id="dim-info">
     <div id="dim-monitor">
     走行中はスマホを操作しないでください。
-    </div>
-    <div id="dim-speed">
-    <span id="dim-speed-value">0.0 km/h</span>
     </div>
   </div>
 </div>
@@ -534,9 +525,9 @@ const SIGN_LOST_FRAMES = 6;
 const AI_INTERVAL_MS = 250;
 
 // 速度注意（研究用の任意の注意値。法定速度を表すものではない）
-const SPEED_WARNING_KMH = 25;
+const SPEED_WARNING_KMH = 17.5;
 const SPEED_WARNING_COUNT = 5;       // GPS更新5回連続
-const SPEED_WARNING_CLEAR_KMH = 23; // 解除側に余裕をもたせる
+const SPEED_WARNING_CLEAR_KMH = 15; // 解除側に余裕をもたせる
 const SPEED_WARNING_CLEAR_COUNT = 2;
 const SPEED_VOICE_COOLDOWN_MS = 12000;
 
@@ -637,12 +628,7 @@ let logs = [];
 function el(id) {
   return document.getElementById(id);
 }
-// スマホの振動機能
-function vibratePhone(pattern = [200, 100, 200]) {
-  if (navigator.vibrate) {
-    navigator.vibrate(pattern);
-  }
-}
+
 
 // 暗転中の速度表示を既存GPS速度と同期
 const speedElement = el("speed");
@@ -1243,9 +1229,22 @@ async function startSystem() {
 
     webcam = new tmImage.Webcam(500,500,false);
 
-    await webcam.setup({
-      facingMode:"environment"
-    });
+    const devices = await navigator.mediaDevices.enumerateDevices();
+
+const cameras = devices.filter(
+  device => device.kind === "videoinput"
+);
+
+// 超広角カメラを優先して選択
+const ultraWide = cameras.find(device =>
+  /ultra.?wide|超広角|0\.5x/i.test(device.label)
+);
+
+await webcam.setup({
+  deviceId: ultraWide
+    ? ultraWide.deviceId
+    : cameras[cameras.length - 1]?.deviceId
+});
 
     await webcam.play();
 
@@ -1440,7 +1439,6 @@ if (message.startsWith("停止確認")) {
   speakAlert("危険です！一時停止を確認できませんでした。");
 } else if (message.startsWith("判定不能")) {
   speakAlert("停止状態を判定できませんでした");
-　vibratePhone([500, 150, 500]);
 }
 
 
