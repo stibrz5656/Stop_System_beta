@@ -637,6 +637,12 @@ let logs = [];
 function el(id) {
   return document.getElementById(id);
 }
+// スマホの振動機能
+function vibratePhone(pattern = [200, 100, 200]) {
+  if (navigator.vibrate) {
+    navigator.vibrate(pattern);
+  }
+}
 
 // 暗転中の速度表示を既存GPS速度と同期
 const speedElement = el("speed");
@@ -1434,6 +1440,7 @@ if (message.startsWith("停止確認")) {
   speakAlert("危険です！一時停止を確認できませんでした。");
 } else if (message.startsWith("判定不能")) {
   speakAlert("停止状態を判定できませんでした");
+　vibratePhone([500, 150, 500]);
 }
 
 
