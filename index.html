@@ -312,16 +312,35 @@ body { padding-bottom: 54px; }
 }
 
 
-/* 画面全体を覆う暗転レイヤー */
+/* 画面全体を暗転させる */
 #screen-dim-overlay {
   display: none;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 1.0);
+  position: fixed !important;
+
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+
+  width: 100vw !important;
+  height: 100vh !important;
+
+  background: #000000;
   z-index: 2147483645;
+
   pointer-events: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+@supports (height: 100dvh) {
+  #screen-dim-overlay {
+    height: 100dvh !important;
+  }
+}
+
+#screen-dim-overlay.active {
+  display: block;
 }
 
 #screen-dim-overlay.active {
